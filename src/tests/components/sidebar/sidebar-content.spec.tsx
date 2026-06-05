@@ -90,6 +90,32 @@ describe('SidebarContent', () => {
       expect(expandButton).toBeInTheDocument();
       expect(collapseButton).not.toBeInTheDocument();
     });
+
+    it('should show the create new prompt button when the sidebar is collapsed', async () => {
+      makeSut();
+
+      const collapseButton = screen.getByRole('button', {
+        name: 'Collapse sidebar',
+      });
+
+      await user.click(collapseButton);
+
+      const newButton = screen.getByRole('button', { name: 'New prompt' });
+      expect(newButton).toBeVisible();
+    });
+
+    it('should not show the prompt list when the sidebar is collapsed', async () => {
+      makeSut();
+
+      const collapseButton = screen.getByRole('button', {
+        name: 'Collapse sidebar',
+      });
+
+      await user.click(collapseButton);
+
+      const nav = screen.queryByRole('navigation', { name: 'Prompts list' });
+      expect(nav).not.toBeInTheDocument();
+    });
   });
 
   describe('New prompt button', () => {

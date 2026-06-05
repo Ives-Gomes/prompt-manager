@@ -11,6 +11,7 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Logo } from '../logo';
 import { Input } from '../ui/input';
+import { PromptList } from '../prompts';
 
 type Prompt = {
   id: string;
@@ -46,7 +47,7 @@ export const SidebarContent = ({ prompts }: SidebarContentProps) => {
 
   return (
     <aside
-      className={`border-r border-gray-700 flex- flex-col h-full bg-gray-800 transition-[transform, width] duration-300 ease-in-out fixed md:relative left-0 top-0 z-50 md:z-auto w-[80vw] sm:w-[320px] ${isCollapsed ? 'md:w-18' : 'md:w-[384px]'}`}
+      className={`border-r border-gray-700 flex flex-col h-full bg-gray-800 transition-[transform, width] duration-300 ease-in-out fixed md:relative left-0 top-0 z-50 md:z-auto w-[80vw] sm:w-[320px] ${isCollapsed ? 'md:w-18' : 'md:w-[384px]'}`}
     >
       {isCollapsed && (
         <section className="px-2 py-6">
@@ -54,13 +55,23 @@ export const SidebarContent = ({ prompts }: SidebarContentProps) => {
             <Button
               variant="icon"
               onClick={expandSidebar}
-              className="hidden md:inline-flex p-2 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-accent-500 rounded-lg transation-colors"
+              className="hidden md:inline-flex p-2 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-accent-500 rounded-lg transition-colors"
               title="Expand sidebar"
               aria-label="Expand sidebar"
             >
               <ArrowRightToLine className="w-5 h-5 text-gray-100" />
             </Button>
           </header>
+
+          <div className="flex flex-col items-center space-y-4">
+            <Button
+              onClick={handleNewPrompt}
+              aria-label="New prompt"
+              title="New prompt"
+            >
+              <AddIcon className="w-5 h-5 text-white" />
+            </Button>
+          </div>
         </section>
       )}
 
@@ -85,7 +96,7 @@ export const SidebarContent = ({ prompts }: SidebarContentProps) => {
                 <Button
                   onClick={collapsedSidebar}
                   variant="icon"
-                  className="hidden md:inline-flex p-2 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-accent-500 rounded-lg transation-colors"
+                  className="hidden md:inline-flex p-2 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-accent-500 rounded-lg transition-colors"
                   title="Collapse sidebar"
                   aria-label="Collapse sidebar"
                 >
@@ -114,12 +125,15 @@ export const SidebarContent = ({ prompts }: SidebarContentProps) => {
               </Button>
             </div>
           </section>
+
+          <nav
+            className="flex-1 overflow-auto px-6 pb-6"
+            aria-label="Prompt list"
+          >
+            <PromptList prompts={prompts} />
+          </nav>
         </>
       )}
-
-      {prompts.map((prompt) => (
-        <p key={prompt.id}>{prompt.title}</p>
-      ))}
     </aside>
   );
 };
