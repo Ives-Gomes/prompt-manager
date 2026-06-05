@@ -1,24 +1,60 @@
-import { SidebarContent } from '@/components/sidebar/sidebar-content';
+import {
+  SidebarContent,
+  SidebarContentProps,
+} from '@/components/sidebar/sidebar-content';
 import { render, screen } from '@/lib/test-utils';
 import userEvent from '@testing-library/user-event';
 
 const pushMock = jest.fn();
+let mockSearchParams = new URLSearchParams();
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: pushMock }),
+  useSearchParams: () => mockSearchParams,
 }));
 
-const makeSut = () => {
-  return render(<SidebarContent />);
+const initialPrompts = [
+  {
+    id: '1',
+    title: 'Prompt 1',
+    content: 'Content of prompt 1',
+  },
+];
+
+const makeSut = (
+  { prompts = initialPrompts }: SidebarContentProps = {} as SidebarContentProps
+) => {
+  return render(<SidebarContent prompts={prompts} />);
 };
 
 describe('SidebarContent', () => {
   const user = userEvent.setup();
 
-  it('should render a new prompt button', () => {
-    makeSut();
+  describe('Base', () => {
+    it('should render a new prompt button', () => {
+      makeSut();
 
-    expect(screen.getByRole('complementary')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'New prompt' })).toBeVisible();
+      expect(screen.getByRole('complementary')).toBeVisible();
+      expect(screen.getByRole('button', { name: 'New prompt' })).toBeVisible();
+    });
+
+    it('should render the prompts list', () => {
+      makeSut();
+
+      expect(screen.getByText(initialPrompts[0].title)).toBeInTheDocument();
+      expect(screen.getAllByRole('paragraph')).toHaveLength(
+        initialPrompts.length
+      );
+    });
+
+    it('should update the search input when the user types', async () => {
+      makeSut();
+
+      const searchInput = screen.getByPlaceholderText('Search prompts...');
+
+      await user.type(searchInput, 'Prompt 1');
+
+      expect(searchInput).toHaveValue('Prompt 1');
+    });
   });
 
   describe('Colapse/Expand', () => {
@@ -65,6 +101,37 @@ describe('SidebarContent', () => {
       await user.click(newButton);
 
       expect(pushMock).toHaveBeenCalledWith('/new');
+    });
+  });
+
+  describe('Search input', () => {
+    it('should navigate with coded URL when the user types and clears in the search input', async () => {
+      makeSut();
+
+      const searchInput = screen.getByPlaceholderText('Search prompts...');
+
+      await user.type(searchInput, 'Prompt 1');
+
+      expect(pushMock).toHaveBeenCalled();
+
+      const lastCall = pushMock.mock.calls.at(-1);
+      expect(lastCall?.[0]).toBe('/?q=Prompt%201');
+
+      await user.clear(searchInput);
+      const lastClearCall = pushMock.mock.calls.at(-1);
+      expect(lastClearCall?.[0]).toBe('/');
+    });
+
+    it('should initialize with the query from the URL', () => {
+      const query = 'initial query';
+      const searchParam = new URLSearchParams(`q=${query}`);
+      mockSearchParams = searchParam;
+
+      makeSut();
+
+      const searchInput = screen.getByPlaceholderText('Search prompts...');
+
+      expect(searchInput).toHaveValue(query);
     });
   });
 });
