@@ -22,7 +22,7 @@ export const SidebarContent = () => {
 
   return (
     <aside
-      className={`border-r border-gray-700 flex- flex-col h-full bg-gray-800 transition-[transform, width] duration-300 ease-in-out fixed md:relative left-0 top-0 z-50 md:z-auto w-[80vw] sm:w-[320px] ${isCollapsed ? 'md:w-[72px]' : 'md:w-[384px]'}`}
+      className={`border-r border-gray-700 flex- flex-col h-full bg-gray-800 transition-[transform, width] duration-300 ease-in-out fixed md:relative left-0 top-0 z-50 md:z-auto w-[80vw] sm:w-[320px] ${isCollapsed ? 'md:w-18' : 'md:w-[384px]'}`}
     >
       {isCollapsed && (
         <section className="px-2 py-6">
@@ -47,8 +47,8 @@ export const SidebarContent = () => {
               <div className="flex items-center justify-between">
                 <Button
                   variant="secondary"
-                  aria-label="Collapse sidebar"
-                  title="Collapse sidebar"
+                  aria-label="Close sidebar"
+                  title="Close sidebar"
                 >
                   <CloseButton className="w-5 h-5 text-gray-100" />
                 </Button>
@@ -62,6 +62,8 @@ export const SidebarContent = () => {
                   onClick={collapsedSidebar}
                   variant="icon"
                   className="hidden md:inline-flex p-2 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-accent-500 rounded-lg transation-colors"
+                  title="Collapse sidebar"
+                  aria-label="Collapse sidebar"
                 >
                   <ArrowLeftToLine className="w-5 h-5 text-gray-100" />
                 </Button>
